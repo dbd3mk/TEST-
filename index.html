@@ -452,6 +452,8 @@
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5M14 11v5"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14l-4-4 4-4"/><path d="M5 10h9a5 5 0 1 1 0 10h-2"/></svg>',
+    sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>',
+    fuel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16"/><path d="M4 21h11"/><path d="M7 8h5"/><path d="M14 8h2l2 2v7a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2v-6l-3-3"/><path d="M17 3h4v4"/></svg>',
     chevron: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'
   };
 
@@ -460,7 +462,8 @@
       title: "Main Menu",
       subtitle: "PXL DUI // HOME",
       items: [
-        { label: "Spawn", desc: "Vehicles and entity actions", submenu: "spawn", icon: "spawn" },
+        { label: "Spawn", desc: "Vehicles and helicopters", submenu: "spawn", icon: "spawn" },
+        { label: "Vehicle", desc: "Repair, clean, refuel, delete", submenu: "vehicle", icon: "wrench" },
         { label: "Close Menu", desc: "Hide this DUI menu", action: "close_menu", icon: "close", kind: "danger" }
       ]
     },
@@ -469,8 +472,21 @@
       subtitle: "MAIN MENU // SPAWN",
       parent: "root",
       items: [
-        { label: "Spawn Car", desc: "Spawn an Adder near your player", action: "spawn_car", model: "adder", icon: "car" },
+        { label: "Spawn Adder", desc: "Super car near your player", action: "spawn_car", model: "adder", icon: "car" },
+        { label: "Spawn Sultan", desc: "Fast 4-door sedan", action: "spawn_car", model: "sultan", icon: "car" },
+        { label: "Spawn Police Cruiser", desc: "Police interceptor", action: "spawn_car", model: "police", icon: "car" },
+        { label: "Spawn Maverick", desc: "Helicopter spawn", action: "spawn_car", model: "maverick", icon: "spawn" },
+        { label: "Back", desc: "Return to main menu", back: true, icon: "back" }
+      ]
+    },
+    vehicle: {
+      title: "Vehicle",
+      subtitle: "MAIN MENU // VEHICLE",
+      parent: "root",
+      items: [
         { label: "Repair Vehicle", desc: "Repair your current vehicle", action: "repair_vehicle", icon: "wrench" },
+        { label: "Clean Vehicle", desc: "Remove dirt from your vehicle", action: "clean_vehicle", icon: "sparkle" },
+        { label: "Refuel Vehicle", desc: "Set fuel to 100%", action: "refuel_vehicle", icon: "fuel" },
         { label: "Delete Entity", desc: "Delete your current vehicle", action: "delete_entity", icon: "trash", kind: "danger" },
         { label: "Back", desc: "Return to main menu", back: true, icon: "back" }
       ]
