@@ -686,6 +686,19 @@
           selected = 0;
           render();
           break;
+        case "up":
+          select(selected - 1);
+          break;
+        case "down":
+          select(selected + 1);
+          break;
+        case "left":
+          goBack();
+          break;
+        case "right":
+        case "enter":
+          activate(selected);
+          break;
         case "back":
           goBack();
           break;
@@ -693,7 +706,12 @@
           if (typeof data.index === "number") select(data.index);
           break;
         case "activate":
-          if (typeof data.index === "number") activate(data.index);
+          if (typeof data.index === "number") {
+            select(data.index);
+            activate(data.index);
+          } else {
+            activate(selected);
+          }
           break;
         case "trigger":
           if (data.target) emitActionPayload({ action: data.target, model: data.model });
