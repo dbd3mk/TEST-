@@ -668,10 +668,12 @@
   // Messages sent from Lua via SendDuiMenuMessage / host bridge.
   window.addEventListener("message", function (event) {
     let data = event.data;
-    if (typeof data === "string") {
+    for (let i = 0; i < 3 && typeof data === "string"; i++) {
       try { data = JSON.parse(data); } catch (err) { return; }
     }
     if (!data || typeof data !== "object") return;
+    if (data.data && typeof data.data === "object" && data.type === undefined) data = data.data;
+    try { showToast({ received: data }); } catch (err) { /* ignore */ }
     if (data.type === "pxl_action") return;
 
     if (data.type === "pxl_command" || data.type === "pxl_host") {
