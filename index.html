@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PXL DUI Menu</title>
+<style>
+  :root {
+    --panel: rgba(8, 14, 26, 0.86);
+    --panel-2: rgba(11, 20, 36, 0.78);
+    --line: rgba(103, 232, 249, 0.20);
+    --line-strong: rgba(103, 232, 249, 0.50);
+    --cyan: #67e8f9;
+    --cyan-2: #38bdf8;
+    --text: #eaf7ff;
+    --muted: #7f9bb3;
+    --dim: #557087;
+    --good: #5eead4;
+    --shadow: 0 24px 70px rgba(0, 0, 0, 0.58), 0 0 38px rgba(34, 211, 238, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent !important;
+    overflow: hidden;
+    color: var(--text);
+    font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  button { font: inherit; color: inherit; }
+
+  #menu {
+    position: fixed;
+    top: 50%;
+    right: 24px;
+    transform: translateY(-50%);
+    width: 344px;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 48px);
+    display: flex;
+    flex-direction: column;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgba(56, 189, 248, 0.13), transparent 56%),
+      linear-gradient(160deg, var(--panel), var(--panel-2));
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(18px) saturate(130%);
+    -webkit-backdrop-filter: blur(18px) saturate(130%);
+    overflow: hidden;
+    outline: none;
+  }
+
+  #menu::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px),
+      linear-gradient(120deg, transparent 0%, rgba(103, 232, 249, 0.045) 48%, transparent 52%);
+    opacity: 0.55;
+    mix-blend-mode: screen;
+  }
+
+  #menu::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan-2), var(--cyan), transparent);
+    opacity: 0.85;
+    pointer-events: none;
+  }
+
+  .header {
+    position: relative;
+    z-index: 1;
+    padding: 15px 16px 12px;
+    border-bottom: 1px solid rgba(103, 232, 249, 0.12);
+  }
+
+  .topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 13px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    letter-spacing: 0.14em;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .brand .mark {
+    color: var(--cyan);
+    text-shadow: 0 0 14px rgba(103, 232, 249, 0.65);
+  }
+
+  .brand .slash { color: rgba(103, 232, 249, 0.36); font-weight: 500; }
+  .brand .name { color: #9db8ca; font-weight: 600; }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(94, 234, 212, 0.22);
+    background: rgba(94, 234, 212, 0.06);
+    color: #8ff3e5;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+
+  .status .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--good);
+    box-shadow: 0 0 9px rgba(94, 234, 212, 0.9);
+    animation: pulse 1.9s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.82); }
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+  }
+
+  .back-btn {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    border: 1px solid rgba(103, 232, 249, 0.18);
+    background: rgba(103, 232, 249, 0.055);
+    color: #9bdff0;
+    cursor: pointer;
+    transition: 150ms ease;
+  }
+
+  .back-btn:hover {
+    border-color: var(--line-strong);
+    background: rgba(103, 232, 249, 0.12);
+    color: #ffffff;
+  }
+
+  .back-btn.hidden { visibility: hidden; pointer-events: none; }
+
+  .heading { min-width: 0; }
+
+  #menuTitle {
+    font-size: 17px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #f4fbff;
+    text-shadow: 0 0 18px rgba(103, 232, 249, 0.18);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #menuSub {
+    margin-top: 3px;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    color: var(--dim);
+    text-transform: uppercase;
+  }
+
+  .list {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 9px 10px 10px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(103, 232, 249, 0.24) transparent;
+  }
+
+  .list::-webkit-scrollbar { width: 6px; }
+  .list::-webkit-scrollbar-track { background: transparent; }
+  .list::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(103, 232, 249, 0.22);
+  }
+
+  .item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 16px;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin: 0 0 5px;
+    padding: 9px 9px;
+    text-align: left;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+  }
+
+  .item:last-child { margin-bottom: 0; }
+
+  .item:hover {
+    background: rgba(103, 232, 249, 0.045);
+  }
+
+  .item.selected {
+    border-color: var(--line-strong);
+    background:
+      linear-gradient(90deg, rgba(56, 189, 248, 0.18), rgba(56, 189, 248, 0.045) 72%, rgba(56, 189, 248, 0.01));
+    box-shadow:
+      0 0 24px rgba(34, 211, 238, 0.12),
+      inset 0 0 0 1px rgba(103, 232, 249, 0.07);
+  }
+
+  .item.selected::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 9px;
+    bottom: 9px;
+    width: 3px;
+    border-radius: 0 4px 4px 0;
+    background: linear-gradient(180deg, var(--cyan), var(--cyan-2));
+    box-shadow: 0 0 12px rgba(103, 232, 249, 0.75);
+  }
+
+  .item.flash {
+    animation: flash 380ms ease;
+  }
+
+  @keyframes flash {
+    0% { box-shadow: 0 0 0 rgba(103, 232, 249, 0); }
+    35% { box-shadow: 0 0 28px rgba(103, 232, 249, 0.36); background: rgba(103, 232, 249, 0.2); }
+    100% { box-shadow: 0 0 0 rgba(103, 232, 249, 0); }
+  }
+
+  .icon {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    border: 1px solid rgba(103, 232, 249, 0.15);
+    background: rgba(103, 232, 249, 0.055);
+    color: #8fdff2;
+    transition: 140ms ease;
+  }
+
+  .icon svg { width: 17px; height: 17px; display: block; }
+
+  .item.selected .icon {
+    border-color: rgba(103, 232, 249, 0.7);
+    background: linear-gradient(135deg, #67e8f9, #38bdf8);
+    color: #03131f;
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.42);
+  }
+
+  .item[data-kind="danger"].selected .icon {
+    background: linear-gradient(135deg, #fda4af, #fb7185);
+    border-color: rgba(251, 113, 133, 0.75);
+    color: #2a0610;
+    box-shadow: 0 0 16px rgba(251, 113, 133, 0.35);
+  }
+
+  .copy { min-width: 0; }
+
+  .label {
+    display: block;
+    font-size: 13px;
+    line-height: 1.2;
+    font-weight: 600;
+    color: #e9f7ff;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .item.selected .label { color: #ffffff; }
+
+  .desc {
+    display: block;
+    margin-top: 3px;
+    font-size: 10px;
+    line-height: 1.25;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .chevron {
+    display: grid;
+    place-items: center;
+    color: rgba(103, 232, 249, 0.25);
+    transition: 140ms ease;
+  }
+
+  .item.selected .chevron { color: var(--cyan); transform: translateX(1px); }
+  .chevron svg { width: 13px; height: 13px; display: block; }
+
+  .footer {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 13px 11px;
+    border-top: 1px solid rgba(103, 232, 249, 0.10);
+    background: rgba(2, 8, 16, 0.25);
+    color: var(--dim);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+
+  .keyhint { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+
+  .kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 5px;
+    border: 1px solid rgba(103, 232, 249, 0.18);
+    background: rgba(103, 232, 249, 0.05);
+    color: #9fd8e7;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 9px;
+    line-height: 1;
+  }
+
+  .toast {
+    position: fixed;
+    right: 24px;
+    bottom: 22px;
+    width: min(344px, calc(100vw - 32px));
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(103, 232, 249, 0.26);
+    background: rgba(5, 12, 22, 0.92);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5), 0 0 22px rgba(34, 211, 238, 0.08);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 170ms ease, transform 170ms ease;
+    z-index: 10;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .toast-title {
+    margin-bottom: 4px;
+    color: var(--cyan);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+  }
+
+  #toastBody {
+    color: #c8e7f4;
+    font-size: 10px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  @media (max-width: 520px) {
+    #menu { right: 12px; width: calc(100vw - 24px); }
+    .toast { right: 12px; bottom: 12px; }
+  }
+</style>
+</head>
+<body>
+  <div id="menu" role="menu" aria-label="PXL DUI Control Menu" tabindex="0">
+    <div class="header">
+      <div class="topline">
+        <div class="brand">
+          <span class="mark">PXL</span><span class="slash">//</span><span class="name">CONTROL</span>
+        </div>
+        <div class="status"><span class="dot"></span>ONLINE</div>
+      </div>
+      <div class="title-row">
+        <button id="backBtn" class="back-btn hidden" type="button" aria-label="Back">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="heading">
+          <div id="menuTitle">Main Menu</div>
+          <div id="menuSub">PXL DUI // HOME</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="list" class="list" role="menu" aria-label="Options"></div>
+
+    <div class="footer">
+      <span class="keyhint"><span class="kbd">↑</span><span class="kbd">↓</span> Navigate</span>
+      <span class="keyhint"><span class="kbd">Enter</span> Select</span>
+      <span class="keyhint"><span class="kbd">⌫</span> Back</span>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <div class="toast-title">ACTION EMITTED</div>
+    <div id="toastBody"></div>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  const ICONS = {
+    spawn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>',
+    car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16v-3l2-5h10l2 5v3"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/><path d="M7 13h10"/></svg>',
+    wrench: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.2 5.2L4 17l3 3 5.5-5.5a4 4 0 0 0 5.2-5.2l-2.4 2.4-2.4-.6-.6-2.4 2.4-2.4z"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5M14 11v5"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14l-4-4 4-4"/><path d="M5 10h9a5 5 0 1 1 0 10h-2"/></svg>',
+    chevron: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'
+  };
+
+  const MENUS = {
+    root: {
+      title: "Main Menu",
+      subtitle: "PXL DUI // HOME",
+      items: [
+        { label: "Spawn", desc: "Vehicles and entity actions", submenu: "spawn", icon: "spawn" },
+        { label: "Close Menu", desc: "Hide this DUI menu", action: "close_menu", icon: "close", kind: "danger" }
+      ]
+    },
+    spawn: {
+      title: "Spawn",
+      subtitle: "MAIN MENU // SPAWN",
+      parent: "root",
+      items: [
+        { label: "Spawn Car", desc: "Spawn an Adder near your player", action: "spawn_car", model: "adder", icon: "car" },
+        { label: "Repair Vehicle", desc: "Repair your current vehicle", action: "repair_vehicle", icon: "wrench" },
+        { label: "Delete Entity", desc: "Delete your current vehicle", action: "delete_entity", icon: "trash", kind: "danger" },
+        { label: "Back", desc: "Return to main menu", back: true, icon: "back" }
+      ]
+    }
+  };
+
+  const menuEl = document.getElementById("menu");
+  const listEl = document.getElementById("list");
+  const titleEl = document.getElementById("menuTitle");
+  const subEl = document.getElementById("menuSub");
+  const backBtn = document.getElementById("backBtn");
+  const toastEl = document.getElementById("toast");
+  const toastBody = document.getElementById("toastBody");
+
+  let current = "root";
+  let selected = 0;
+  let toastTimer = null;
+
+  function currentMenu() {
+    return MENUS[current] || MENUS.root;
+  }
+
+  function clampSelection() {
+    const items = currentMenu().items;
+    if (!items.length) { selected = 0; return; }
+    selected = ((selected % items.length) + items.length) % items.length;
+  }
+
+  function showToast(payload) {
+    toastBody.textContent = JSON.stringify(payload, null, 2);
+    toastEl.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
+  }
+
+  function emitActionPayload(payload) {
+    const clean = { type: "pxl_action", action: String(payload.action || "") };
+    if (payload.model) clean.model = String(payload.model);
+
+    console.log("[PXL_ACTION]", JSON.stringify(clean));
+    window.dispatchEvent(new CustomEvent("pxl-action", { detail: clean }));
+
+    // Custom host hook (if the DUI backend attaches one).
+    try {
+      if (typeof window.__pxlEmitAction === "function") {
+        window.__pxlEmitAction(clean);
+      }
+    } catch (err) { /* ignore host hook errors */ }
+
+    // If embedded in a host/parent frame.
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(clean, "*");
+      }
+    } catch (err) { /* ignore */ }
+
+    // KVP bridge: DUI pages that expose invokeNative can write to the
+    // creating resource's KVP; Lua polls GetResourceKvpString("pxl_dui_action").
+    try {
+      if (typeof window.invokeNative === "function") {
+        const raw = JSON.stringify(clean);
+        try {
+          window.invokeNative("0x21c7a35b", "pxl_dui_action", raw);
+        } catch (err1) {
+          window.invokeNative(0x21c7a35b, "pxl_dui_action", raw);
+        }
+      }
+    } catch (err) { /* ignore */ }
+
+    // Always show the payload toast in browser preview; also useful for debugging.
+    showToast(clean);
+  }
+
+  function activate(index) {
+    const menu = currentMenu();
+    const item = menu.items[index];
+    if (!item) return;
+
+    if (item.submenu) {
+      current = item.submenu;
+      selected = 0;
+      render();
+      return;
+    }
+    if (item.back) {
+      goBack();
+      return;
+    }
+    if (!item.action) return;
+
+    const payload = { action: item.action };
+    if (item.model) payload.model = item.model;
+
+    const row = listEl.querySelector('[data-index="' + index + '"]');
+    if (row) {
+      row.classList.add("flash");
+      setTimeout(function () { row.classList.remove("flash"); }, 420);
+    }
+    emitActionPayload(payload);
+  }
+
+  function goBack() {
+    const menu = currentMenu();
+    if (current !== "root" && menu.parent) {
+      current = menu.parent;
+      selected = 0;
+      render();
+      return;
+    }
+    emitActionPayload({ action: "close_menu" });
+  }
+
+  function select(index) {
+    const menu = currentMenu();
+    if (!menu.items.length) return;
+    selected = ((index % menu.items.length) + menu.items.length) % menu.items.length;
+    const rows = listEl.querySelectorAll(".item");
+    rows.forEach(function (row, i) {
+      row.classList.toggle("selected", i === selected);
+      row.setAttribute("aria-selected", i === selected ? "true" : "false");
+    });
+    const active = rows[selected];
+    if (active && active.scrollIntoView) {
+      active.scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  function render() {
+    const menu = currentMenu();
+    clampSelection();
+
+    titleEl.textContent = menu.title || "Menu";
+    subEl.textContent = menu.subtitle || "";
+    backBtn.classList.toggle("hidden", current === "root");
+
+    listEl.innerHTML = "";
+    menu.items.forEach(function (item, index) {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "item" + (index === selected ? " selected" : "");
+      row.setAttribute("role", "menuitem");
+      row.setAttribute("aria-selected", index === selected ? "true" : "false");
+      row.dataset.index = String(index);
+      if (item.kind === "danger") row.dataset.kind = "danger";
+
+      const icon = document.createElement("span");
+      icon.className = "icon";
+      icon.innerHTML = ICONS[item.icon] || ICONS.spawn;
+
+      const copy = document.createElement("span");
+      copy.className = "copy";
+      const label = document.createElement("span");
+      label.className = "label";
+      label.textContent = item.label;
+      const desc = document.createElement("span");
+      desc.className = "desc";
+      desc.textContent = item.desc || "";
+      copy.appendChild(label);
+      copy.appendChild(desc);
+
+      const chevron = document.createElement("span");
+      chevron.className = "chevron";
+      chevron.innerHTML = ICONS.chevron;
+
+      row.appendChild(icon);
+      row.appendChild(copy);
+      row.appendChild(chevron);
+
+      row.addEventListener("mouseenter", function () { select(index); });
+      row.addEventListener("click", function () { select(index); activate(index); });
+
+      listEl.appendChild(row);
+    });
+    select(selected);
+  }
+
+  window.addEventListener("keydown", function (event) {
+    const key = event.key;
+    const handled = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", " ", "Backspace", "Escape"].includes(key);
+    if (handled) event.preventDefault();
+
+    if (key === "ArrowUp") {
+      select(selected - 1);
+    } else if (key === "ArrowDown") {
+      select(selected + 1);
+    } else if (key === "Enter" || key === " " || key === "ArrowRight") {
+      activate(selected);
+    } else if (key === "Backspace" || key === "ArrowLeft" || key === "Escape") {
+      goBack();
+    }
+  });
+
+  backBtn.addEventListener("click", goBack);
+
+  // Messages sent from Lua via SendDuiMenuMessage / host bridge.
+  window.addEventListener("message", function (event) {
+    let data = event.data;
+    if (typeof data === "string") {
+      try { data = JSON.parse(data); } catch (err) { return; }
+    }
+    if (!data || typeof data !== "object") return;
+    if (data.type === "pxl_action") return;
+
+    if (data.type === "pxl_command" || data.type === "pxl_host") {
+      switch (data.action) {
+        case "open":
+          current = "root";
+          selected = 0;
+          render();
+          break;
+        case "open_spawn":
+          current = "spawn";
+          selected = 0;
+          render();
+          break;
+        case "back":
+          goBack();
+          break;
+        case "select":
+          if (typeof data.index === "number") select(data.index);
+          break;
+        case "activate":
+          if (typeof data.index === "number") activate(data.index);
+          break;
+        case "trigger":
+          if (data.target) emitActionPayload({ action: data.target, model: data.model });
+          break;
+      }
+      return;
+    }
+
+    // Host can ask the menu to emit an action directly:
+    // SendDuiMenuMessage(dui, '{"action":"spawn_car","model":"adder"}')
+    if (typeof data.action === "string" && data.action.length > 0) {
+      emitActionPayload({ action: data.action, model: data.model });
+    }
+  });
+
+  render();
+  menuEl.focus();
+})();
+</script>
+</body>
+</html>
